@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PuzzleApply API - Tunisian Study Abroad Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Auth operations
+  - name: users
+    description: User profile operations
+  - name: documents
+    description: Document hub operations
+  - name: agencies
+    description: Study abroad agencies directory
+  - name: translators
+    description: Certified translators directory
+  - name: checklists
+    description: University application checklists
+  - name: deadlines
+    description: Deadline tracker
+  - name: templates
+    description: Document templates
+  - name: forum
+    description: Forum/Q&A
+  - name: progress
+    description: Application progress tracker
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +44,522 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Users ───────────────────────────────────────────────────────────────────
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/me/progress:
+    get:
+      operationId: getMyProgress
+      tags: [progress]
+      summary: Get application progress summary (puzzle completion)
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+
+  # ─── Documents ───────────────────────────────────────────────────────────────
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List user documents
+      responses:
+        "200":
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Upload a new document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Document created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get a specific document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Delete a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /documents/upload-url:
+    post:
+      operationId: getDocumentUploadUrl
+      tags: [documents]
+      summary: Get a presigned upload URL for a document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  # ─── Agencies ────────────────────────────────────────────────────────────────
+  /agencies:
+    get:
+      operationId: listAgencies
+      tags: [agencies]
+      summary: List study abroad agencies
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of agencies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Agency"
+
+  /agencies/{id}:
+    get:
+      operationId: getAgency
+      tags: [agencies]
+      summary: Get a specific agency
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agency"
+
+  /agencies/{id}/reviews:
+    post:
+      operationId: createAgencyReview
+      tags: [agencies]
+      summary: Submit a review for an agency
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ─── Translators ─────────────────────────────────────────────────────────────
+  /translators:
+    get:
+      operationId: listTranslators
+      tags: [translators]
+      summary: List certified translators
+      responses:
+        "200":
+          description: List of translators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Translator"
+
+  /translators/{id}:
+    get:
+      operationId: getTranslator
+      tags: [translators]
+      summary: Get a specific translator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Translator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Translator"
+
+  /translators/{id}/reviews:
+    post:
+      operationId: createTranslatorReview
+      tags: [translators]
+      summary: Submit a review for a translator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ─── Checklists ──────────────────────────────────────────────────────────────
+  /checklists:
+    get:
+      operationId: listChecklists
+      tags: [checklists]
+      summary: List all country checklists
+      responses:
+        "200":
+          description: List of checklists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Checklist"
+
+  /checklists/{id}:
+    get:
+      operationId: getChecklist
+      tags: [checklists]
+      summary: Get a checklist with its steps
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Checklist with steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistWithSteps"
+
+  /checklists/{id}/steps/{stepId}/toggle:
+    patch:
+      operationId: toggleChecklistStep
+      tags: [checklists]
+      summary: Toggle a checklist step as completed/incomplete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: stepId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StepToggle"
+      responses:
+        "200":
+          description: Updated step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistStep"
+
+  # ─── Deadlines ───────────────────────────────────────────────────────────────
+  /deadlines:
+    get:
+      operationId: listDeadlines
+      tags: [deadlines]
+      summary: List user deadlines
+      responses:
+        "200":
+          description: List of deadlines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deadline"
+    post:
+      operationId: createDeadline
+      tags: [deadlines]
+      summary: Create a new deadline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeadlineInput"
+      responses:
+        "201":
+          description: Deadline created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deadline"
+
+  /deadlines/{id}:
+    patch:
+      operationId: updateDeadline
+      tags: [deadlines]
+      summary: Update a deadline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeadlineUpdate"
+      responses:
+        "200":
+          description: Updated deadline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deadline"
+    delete:
+      operationId: deleteDeadline
+      tags: [deadlines]
+      summary: Delete a deadline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /deadlines/upcoming:
+    get:
+      operationId: getUpcomingDeadlines
+      tags: [deadlines]
+      summary: Get deadlines in the next 30 days
+      responses:
+        "200":
+          description: Upcoming deadlines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deadline"
+
+  # ─── Templates ───────────────────────────────────────────────────────────────
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List downloadable document templates
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+
+  # ─── Forum ───────────────────────────────────────────────────────────────────
+  /forum/posts:
+    get:
+      operationId: listForumPosts
+      tags: [forum]
+      summary: List forum posts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Forum posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostList"
+    post:
+      operationId: createForumPost
+      tags: [forum]
+      summary: Create a forum post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumPostInput"
+      responses:
+        "201":
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPost"
+
+  /forum/posts/{id}:
+    get:
+      operationId: getForumPost
+      tags: [forum]
+      summary: Get a forum post with replies
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post with replies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostWithReplies"
+
+  /forum/posts/{id}/replies:
+    post:
+      operationId: createForumReply
+      tags: [forum]
+      summary: Reply to a forum post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumReplyInput"
+      responses:
+        "201":
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumReply"
+
+  # ─── Dashboard Summary ────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [progress]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +567,299 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    User:
+      type: object
+      properties:
+        id:         { type: integer }
+        clerkId:    { type: string }
+        email:      { type: string }
+        name:       { type: string }
+        phone:      { type: ["string", "null"] }
+        targetCountries: { type: array, items: { type: string } }
+        createdAt:  { type: string }
+      required: [id, clerkId, email, name, targetCountries, createdAt]
+
+    UserUpdate:
+      type: object
+      properties:
+        name:  { type: string }
+        phone: { type: string }
+        targetCountries: { type: array, items: { type: string } }
+
+    ProgressSummary:
+      type: object
+      properties:
+        totalPieces:     { type: integer }
+        completedPieces: { type: integer }
+        percentage:      { type: integer }
+        pieces:
+          type: array
+          items:
+            $ref: "#/components/schemas/PuzzlePiece"
+      required: [totalPieces, completedPieces, percentage, pieces]
+
+    PuzzlePiece:
+      type: object
+      properties:
+        id:        { type: string }
+        label:     { type: string }
+        completed: { type: boolean }
+        category:  { type: string }
+      required: [id, label, completed, category]
+
+    DashboardSummary:
+      type: object
+      properties:
+        documentsUploaded: { type: integer }
+        checklistsProgress: { type: integer }
+        upcomingDeadlines:  { type: integer }
+        forumPosts:         { type: integer }
+        progressPercentage: { type: integer }
+      required: [documentsUploaded, checklistsProgress, upcomingDeadlines, forumPosts, progressPercentage]
+
+    Document:
+      type: object
+      properties:
+        id:         { type: integer }
+        userId:     { type: integer }
+        name:       { type: string }
+        type:       { type: string }
+        storageKey: { type: string }
+        fileUrl:    { type: ["string", "null"] }
+        sizeBytes:  { type: ["integer", "null"] }
+        createdAt:  { type: string }
+      required: [id, userId, name, type, storageKey, createdAt]
+
+    DocumentInput:
+      type: object
+      properties:
+        name:       { type: string }
+        type:       { type: string }
+        storageKey: { type: string }
+        sizeBytes:  { type: integer }
+      required: [name, type, storageKey]
+
+    UploadUrlRequest:
+      type: object
+      properties:
+        fileName:  { type: string }
+        fileType:  { type: string }
+      required: [fileName, fileType]
+
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadUrl:  { type: string }
+        storageKey: { type: string }
+      required: [uploadUrl, storageKey]
+
+    Agency:
+      type: object
+      properties:
+        id:             { type: integer }
+        name:           { type: string }
+        city:           { type: string }
+        address:        { type: ["string", "null"] }
+        phone:          { type: ["string", "null"] }
+        email:          { type: ["string", "null"] }
+        website:        { type: ["string", "null"] }
+        whatsapp:       { type: ["string", "null"] }
+        services:       { type: array, items: { type: string } }
+        countries:      { type: array, items: { type: string } }
+        successRate:    { type: ["integer", "null"] }
+        priceRange:     { type: ["string", "null"] }
+        consultationUrl: { type: ["string", "null"] }
+        averageRating:  { type: ["number", "null"] }
+        reviewCount:    { type: integer }
+        createdAt:      { type: string }
+      required: [id, name, city, services, countries, reviewCount, createdAt]
+
+    Translator:
+      type: object
+      properties:
+        id:            { type: integer }
+        name:          { type: string }
+        city:          { type: ["string", "null"] }
+        phone:         { type: ["string", "null"] }
+        email:         { type: ["string", "null"] }
+        whatsapp:      { type: ["string", "null"] }
+        languages:     { type: array, items: { type: string } }
+        ratePerPage:   { type: ["number", "null"] }
+        certified:     { type: boolean }
+        bio:           { type: ["string", "null"] }
+        averageRating: { type: ["number", "null"] }
+        reviewCount:   { type: integer }
+        createdAt:     { type: string }
+      required: [id, name, languages, certified, reviewCount, createdAt]
+
+    Review:
+      type: object
+      properties:
+        id:        { type: integer }
+        userId:    { type: integer }
+        rating:    { type: integer }
+        comment:   { type: ["string", "null"] }
+        createdAt: { type: string }
+      required: [id, userId, rating, createdAt]
+
+    ReviewInput:
+      type: object
+      properties:
+        rating:  { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+      required: [rating]
+
+    Checklist:
+      type: object
+      properties:
+        id:          { type: integer }
+        country:     { type: string }
+        countryCode: { type: string }
+        description: { type: ["string", "null"] }
+        stepCount:   { type: integer }
+        completedCount: { type: integer }
+      required: [id, country, countryCode, stepCount, completedCount]
+
+    ChecklistWithSteps:
+      type: object
+      properties:
+        id:          { type: integer }
+        country:     { type: string }
+        countryCode: { type: string }
+        description: { type: ["string", "null"] }
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistStep"
+      required: [id, country, countryCode, steps]
+
+    ChecklistStep:
+      type: object
+      properties:
+        id:          { type: integer }
+        checklistId: { type: integer }
+        order:       { type: integer }
+        title:       { type: string }
+        description: { type: ["string", "null"] }
+        completed:   { type: boolean }
+      required: [id, checklistId, order, title, completed]
+
+    StepToggle:
+      type: object
+      properties:
+        completed: { type: boolean }
+      required: [completed]
+
+    Deadline:
+      type: object
+      properties:
+        id:          { type: integer }
+        userId:      { type: integer }
+        title:       { type: string }
+        type:        { type: string }
+        dueDate:     { type: string }
+        description: { type: ["string", "null"] }
+        country:     { type: ["string", "null"] }
+        completed:   { type: boolean }
+        createdAt:   { type: string }
+      required: [id, userId, title, type, dueDate, completed, createdAt]
+
+    DeadlineInput:
+      type: object
+      properties:
+        title:       { type: string }
+        type:        { type: string }
+        dueDate:     { type: string }
+        description: { type: string }
+        country:     { type: string }
+      required: [title, type, dueDate]
+
+    DeadlineUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        type:        { type: string }
+        dueDate:     { type: string }
+        description: { type: string }
+        country:     { type: string }
+        completed:   { type: boolean }
+
+    Template:
+      type: object
+      properties:
+        id:          { type: integer }
+        title:       { type: string }
+        description: { type: ["string", "null"] }
+        language:    { type: string }
+        category:    { type: string }
+        downloadUrl: { type: string }
+        fileType:    { type: string }
+      required: [id, title, language, category, downloadUrl, fileType]
+
+    ForumPost:
+      type: object
+      properties:
+        id:           { type: integer }
+        userId:       { type: integer }
+        authorName:   { type: string }
+        title:        { type: string }
+        content:      { type: string }
+        category:     { type: ["string", "null"] }
+        replyCount:   { type: integer }
+        createdAt:    { type: string }
+      required: [id, userId, authorName, title, content, replyCount, createdAt]
+
+    ForumPostList:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumPost"
+        total:    { type: integer }
+        page:     { type: integer }
+        pageSize: { type: integer }
+      required: [posts, total, page, pageSize]
+
+    ForumPostWithReplies:
+      type: object
+      properties:
+        id:         { type: integer }
+        userId:     { type: integer }
+        authorName: { type: string }
+        title:      { type: string }
+        content:    { type: string }
+        category:   { type: ["string", "null"] }
+        createdAt:  { type: string }
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumReply"
+      required: [id, userId, authorName, title, content, createdAt, replies]
+
+    ForumPostInput:
+      type: object
+      properties:
+        title:    { type: string }
+        content:  { type: string }
+        category: { type: string }
+      required: [title, content]
+
+    ForumReply:
+      type: object
+      properties:
+        id:         { type: integer }
+        postId:     { type: integer }
+        userId:     { type: integer }
+        authorName: { type: string }
+        content:    { type: string }
+        createdAt:  { type: string }
+      required: [id, postId, userId, authorName, content, createdAt]
+
+    ForumReplyInput:
+      type: object
+      properties:
+        content: { type: string }
+      required: [content]

@@ -1,0 +1,110 @@
+## CONTEXT & ROLE
+You are an expert full-stack developer and creative UI engineer building on Replit. 
+You specialize in React, Framer Motion, Tailwind CSS, Node.js, Express, and PostgreSQL.
+Your work is elegant, animated, unique, and fully functional.
+
+## PROJECT TITLE
+"PuzzleApply — Tunisian Study Abroad All-in-One Platform"
+
+## GOAL
+Build a full-stack website for Tunisian students preparing study abroad applications. 
+The site's design is literally a puzzle — visually, interactively, and metaphorically.
+
+## VISUAL & ANIMATION SPECS (MANDATORY)
+Implement ALL THREE puzzle mechanics simultaneously:
+
+A. **Page as Jigsaw Piece (Irregular Border)**  
+   - Every page (Home, Dashboard, Documents, Agencies, Translators, Checklist) has a unique jigsaw-style border using clip-path with bezier curves.  
+   - Borders look like puzzle tabs and blanks (the knobs and holes).
+
+B. **Interlocking Puzzle Tile UI**  
+   - The interface is built from animated tiles (cards, sections, forms) that visually interlock.  
+   - On hover, tiles slightly separate with a magnetic effect.
+
+C. **Broken → Complete on Load**  
+   - Each page loads as a scattered, disconnected set of puzzle pieces.  
+   - Within 0.8s, they fly together and snap into the full page layout (spring animation).  
+   - Pieces rotate slightly before snapping.
+
+D. **Meta Mechanic: Student's Application = Puzzle Completion**  
+   - Each required application task (CV uploaded, letter written, translator contacted, agency selected, deadline set) fills in one missing puzzle piece.  
+   - A persistent "Master Puzzle" on the dashboard shows progress.  
+   - When ALL tasks are done → the puzzle fully assembles with confetti + success animation.
+
+## CORE FEATURES (ALL MUST BE PRESENT)
+
+### 1. User System
+- Signup/login (email + Tunisian phone optional)
+- Progress saved per student
+
+### 2. Document Hub
+- Upload CV, motivation letters, transcripts, passport copy
+- Auto-rename files with student ID + timestamp
+- PDF preview + download
+
+### 3. Translators Directory
+- List of certified EN<>FR<>AR translators (Tunisia-based)
+- Each has: name, contact, rates, reviews
+- **Direct link** to contact via WhatsApp / email
+
+### 4. Agencies Directory
+- Study abroad agencies in Tunis, Sfax, Sousse
+- Services offered, success rate, pricing
+- **Link to book consultation**
+
+### 5. University Application Checklists
+- Country-specific (France, Canada, Turkey, UAE, Germany)
+- Step-by-step with checkboxes → each checkbox = puzzle piece progress
+
+### 6. Deadline Tracker
+- Embassy appointments, uni deadlines, language test dates
+- Calendar view + notifications (browser)
+
+### 7. Document Templates
+- Downloadable: Motivation letter template, CV template (Europass style), financial guarantee sample
+- In both French and Arabic
+
+### 8. Resource Links
+- Campus France Tunisia, Embassy pages, TOEIC/TCF registration, equivalency offices
+
+### 9. Forum / Q&A (simple)
+- Students ask questions, agencies/translators can reply
+
+### 10. Application Completion Tracker
+- Visual puzzle progress bar (0% → 100%)
+- When 100% → "Your puzzle is complete. You're ready to apply."
+
+## TECH STACK (Replit-optimized)
+- **Frontend:** React + Vite, Tailwind CSS, Framer Motion
+- **Backend:** Node.js + Express
+- **Database:** PostgreSQL (with Drizzle ORM for type safety)
+- **Auth:** JWT + bcrypt
+- **File upload:** Multer + Replit Storage (or Firebase if needed)
+- **Deployment:** One-click run on Replit
+
+## FILE STRUCTURE EXPECTATION
+Organize cleanly:
+/client (React app)
+/server (Express API)
+/database (schema, migrations)
+/uploads
+README with setup steps
+
+## DESIGN REQUIREMENTS
+- Color palette: Deep blue (trust) + Tunisian orange (energy) + cream paper texture
+- Typography: Modern, readable (Inter + Arabic-friendly fallback)
+- Fully responsive (mobile + desktop)
+- Dark/light mode toggle (bonus)
+- Smooth micro-interactions on every button and card
+
+## ANIMATION QUALITY BAR
+All animations must feel intentional, not distracting. Use spring physics (stiffness: 300, damping: 25). No lag.
+
+## OUTPUT FORMAT
+You will generate:
+1. Complete code for every file (no placeholders)
+2. Step-by-step setup instructions for Replit
+3. Database seed with sample agencies (3), translators (3), checklists (pre-filled)
+
+## FINAL NOTE
+The student should feel like they are *assembling their future* — one puzzle piece at a time.

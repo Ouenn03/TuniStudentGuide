@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PuzzleApply"
+version = "1.0.0"
+id = "artifacts/puzzle-apply"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21501
+
+[services.development]
+run = "pnpm --filter @workspace/puzzle-apply run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/puzzle-apply", "run", "build" ]
+publicDir = "artifacts/puzzle-apply/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21501"
+BASE_PATH = "/"
